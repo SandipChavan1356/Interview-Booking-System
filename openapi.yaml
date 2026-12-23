@@ -1,0 +1,474 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Interview booking",
+  "version": "1.0.0"
+ },
+ "components": {
+  "securitySchemes": {
+   "bearer": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ },
+ "paths": {
+  "/auth/signup": {
+   "post": {
+    "summary": "Create a candidate account",
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "400": {
+      "description": "Invalid"
+     },
+     "409": {
+      "description": "Email taken"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "email",
+         "password"
+        ],
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/login": {
+   "post": {
+    "summary": "Get an 8 hour token",
+    "responses": {
+     "200": {
+      "description": "token and role"
+     },
+     "401": {
+      "description": "Wrong credentials"
+     },
+     "429": {
+      "description": "Too many attempts"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "email",
+         "password"
+        ],
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/logout": {
+   "post": {
+    "summary": "Revoke the token",
+    "responses": {
+     "204": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Login required"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/auth/password-reset/request": {
+   "post": {
+    "summary": "Log a reset token",
+    "responses": {
+     "202": {
+      "description": "Accepted"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "email"
+        ],
+        "properties": {
+         "email": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/password-reset/confirm": {
+   "post": {
+    "summary": "Set a new password",
+    "responses": {
+     "204": {
+      "description": "Done"
+     },
+     "400": {
+      "description": "Invalid token or password"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "token",
+         "password"
+        ],
+        "properties": {
+         "token": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/slots": {
+   "get": {
+    "summary": "List free slots",
+    "responses": {
+     "200": {
+      "description": "Slots"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   },
+   "post": {
+    "summary": "Admin: create slot",
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "400": {
+      "description": "Invalid"
+     },
+     "403": {
+      "description": "Not admin"
+     },
+     "409": {
+      "description": "Overlap"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "interviewer",
+         "startsAt",
+         "endsAt"
+        ],
+        "properties": {
+         "interviewer": {
+          "type": "string"
+         },
+         "startsAt": {
+          "type": "string"
+         },
+         "endsAt": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/slots/{id}": {
+   "delete": {
+    "summary": "Admin: cancel slot and its booking",
+    "responses": {
+     "204": {
+      "description": "Done"
+     },
+     "403": {
+      "description": "Not admin"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/bookings": {
+   "post": {
+    "summary": "Candidate: book",
+    "responses": {
+     "201": {
+      "description": "Booked"
+     },
+     "409": {
+      "description": "Unavailable or already booked"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "slotId"
+        ],
+        "properties": {
+         "slotId": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bookings/me": {
+   "get": {
+    "summary": "Candidate: active booking or null",
+    "responses": {
+     "200": {
+      "description": "Booking"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/bookings/{id}": {
+   "get": {
+    "summary": "Own booking",
+    "responses": {
+     "200": {
+      "description": "Booking"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "summary": "Reschedule own booking",
+    "responses": {
+     "200": {
+      "description": "Moved"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Unavailable"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "slotId"
+        ],
+        "properties": {
+         "slotId": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "summary": "Cancel own booking",
+    "responses": {
+     "204": {
+      "description": "Cancelled"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/waitlist": {
+   "post": {
+    "summary": "Candidate: join when nothing is free",
+    "responses": {
+     "201": {
+      "description": "Waiting"
+     },
+     "409": {
+      "description": "Already booked, or slots free"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/admin/slots": {
+   "get": {
+    "summary": "Admin: upcoming slots with candidate",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Slots"
+     },
+     "403": {
+      "description": "Wrong role"
+     }
+    }
+   }
+  },
+  "/waitlist/me": {
+   "get": {
+    "summary": "Candidate: waitlist status",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "waiting flag"
+     },
+     "403": {
+      "description": "Wrong role"
+     }
+    }
+   }
+  }
+ }
+}
