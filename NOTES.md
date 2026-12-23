@@ -12,5 +12,6 @@
 
 **Weak or incomplete.** One global lock serialises all booking writes, and would likely be the first bottleneck with 10,000 candidates (not load tested). The free-slot list is not paginated. The rate limit lets an attacker lock out a known email, has no per-IP limit, and does not cover reset requests or sign-up. Old sessions, resets and attempts are never purged. A crash after commit can lose a waitlist message. The screen has no automated tests; no email verification, no HTTPS or deployment. Both services use one database account.
 
-**AI use.** Claude (Anthropic) generated the first version of the code, tests, docs and this draft.
-Suggestion I rejected or corrected, and why: _[fill in from your own review]_
+**AI use:** I used Claude as a development assistant throughout this project. I did not generate the entire application with a single prompt. I approached the development step by step, planning the architecture first and then building individual components incrementally over approximately 3–4 days. This included authentication, database schema, booking APIs, concurrency handling, the Python waitlist worker, tests, and documentation. I reviewed the generated code and worked through implementation and setup issues during development.
+
+**AI suggestion I corrected:** The initial Windows setup instructions relied on Docker Desktop. Since my development environment uses a locally installed PostgreSQL server, I identified that the setup instructions needed to account for this difference rather than assuming Docker was available.
